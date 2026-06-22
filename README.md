@@ -47,3 +47,4 @@ When you choose a host, confirm `site` in `astro.config.mjs` is `https://yelinki
 This replaces the WordPress site. Keep the WordPress site live until DNS is switched to the
 new host, then update the A/CNAME records for yelinkim.org and yelinkim.com.
 # personal-website
+# personal-website
