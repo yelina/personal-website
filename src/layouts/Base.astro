@@ -12,7 +12,7 @@ const pageTitle = title ?? `${profile.name} · ${profile.title}`;
 const pageDesc =
   description ??
   `${profile.name} — CV/ML Lead Scientist working on computer vision, multimodal ML, and edge AI for robotics and AR/VR.`;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://yelinkim.org').href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://yelinkim.com').href;
 ---
 
 <!doctype html>
@@ -38,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://yelinkim.or
         '@type': 'Person',
         name: profile.name,
         jobTitle: profile.title,
-        url: 'https://yelinkim.org',
+        url: 'https://yelinkim.com',
         sameAs: [profile.links.scholar, profile.links.linkedin].filter(Boolean),
       })}
     />
