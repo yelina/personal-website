@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const pageTitle = title ?? `${profile.name} · ${profile.title}`;
+const pageDesc =
+  description ??
+  `${profile.name} — CV/ML Lead Scientist working on computer vision, multimodal ML, and edge AI for robotics and AR/VR.`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://yelinkim.org').href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDesc} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDesc} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: profile.name,
+        jobTitle: profile.title,
+        url: 'https://yelinkim.org',
+        sameAs: [profile.links.scholar, profile.links.linkedin].filter(Boolean),
+      })}
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

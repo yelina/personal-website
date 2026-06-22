@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, bio, news } from '../data/profile';
+import { publicationGroups } from '../data/research';
+
+// Flatten all publications, newest first, for a single "Selected Publications" list.
+const publications = publicationGroups
+  .flatMap((g) => g.items)
+  .sort((a, b) => b.year - a.year);
+
+const social = [
+  { href: `mailto:${profile.email}`, label: 'Email' },
+  profile.links.scholar && { href: profile.links.scholar, label: 'Google Scholar' },
+  profile.links.linkedin && { href: profile.links.linkedin, label: 'LinkedIn' },
+  profile.links.github && { href: profile.links.github, label: 'GitHub' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+
+<Base>
+  <div class="page">
+    <!-- HEADER: photo + name + bio -->
+    <header class="intro">
+      <img class="photo" src={profile.photo} alt={`Photo of ${profile.name}`} width="180" height="180" />
+      <div class="intro-text">
+        <h1>{profile.name}</h1>
+        <p class="title">{profile.title}</p>
+        <p class="affil">{profile.affiliation} · {profile.location}</p>
+        {bio.map((para) => <p class="bio">{para}</p>)}
+        <ul class="social">
+          {social.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+        </ul>
+      </div>
+    </header>
+
+    <!-- NEWS -->
+    <section class="block">
+      <h2>News</h2>
+      <ul class="news">
+        {
+          news.map((n) => (
+            <li>
+              <span class="date">{n.date}</span>
+              <span class="news-text">
+                {n.link ? <a href={n.link}>{n.text}</a> : n.text}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- PUBLICATIONS -->
+    <section class="block">
+      <h2>Selected Publications</h2>
+      <p class="note">
+        Full list on <a href={profile.links.scholar}>Google Scholar</a> — 30+ papers,
+        1,380+ citations, h-index 15.
+      </p>
+      <ol class="pubs">
+        {
+          publications.map((p) => (
+            <li>
+              <span class="year">{p.year}</span>
+              <div>
+                <span class="pub-title">
+                  {p.link ? <a href={p.link}>{p.title}</a> : p.title}
+                </span>
+                {p.badge && <span class="badge">{p.badge}</span>}
+                <p class="meta">
+                  {p.authors}. <em>{p.venue}</em>
+                </p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <footer class="foot">
+      <p>© {new Date().getFullYear()} {profile.name}</p>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: 50rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 2rem + 4vw, 5rem) clamp(1.25rem, 5vw, 2rem) 3rem;
+  }
+
+  /* Intro: photo left, text right; stacks on mobile */
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+    margin-bottom: 3.5rem;
+  }
+  @media (min-width: 40rem) {
+    .intro {
+      grid-template-columns: 180px 1fr;
+      gap: 2.5rem;
+    }
+  }
+  .photo {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--color-line);
+  }
+  .intro-text h1 {
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    margin: 0;
+  }
+  .title {
+    color: var(--color-ink);
+    font-weight: 500;
+    margin: 0.4rem 0 0.1rem;
+  }
+  .affil {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    margin: 0 0 1.25rem;
+  }
+  .bio {
+    color: var(--color-ink);
+    margin: 0 0 0.9em;
+  }
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .social a {
+    font-size: var(--text-sm);
+    font-family: var(--font-mono);
+  }
+
+  /* Blocks */
+  .block {
+    margin-top: 3rem;
+  }
+  .block h2 {
+    font-size: var(--text-xl);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    margin: 0 0 1.25rem;
+  }
+  .note {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    margin: -0.5rem 0 1.5rem;
+  }
+
+  /* News */
+  .news {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.7rem;
+  }
+  .news li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1rem;
+  }
+  .date {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-faint);
+    padding-top: 0.15rem;
+  }
+  .news-text {
+    font-size: var(--text-sm);
+  }
+
+  /* Publications */
+  .pubs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .pubs li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+  }
+  .year {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-faint);
+    padding-top: 0.1rem;
+  }
+  .pub-title {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  a.is-link,
+  .pub-title a {
+    color: var(--color-ink);
+  }
+  .pub-title a:hover {
+    color: var(--color-accent);
+  }
+  .badge {
+    margin-left: 0.5rem;
+  }
+  .meta {
+    margin: 0.2rem 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .foot {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-xs);
+    color: var(--color-faint);
+  }
+</style>
